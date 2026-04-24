@@ -4,6 +4,7 @@ using DemoApp.Data;
 using DemoApp.Models;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DemoApp.Controller
 {
@@ -49,7 +50,7 @@ namespace DemoApp.Controller
                 Name = s.Name,
                 Address = s.Address,
                 Email = s.Email,
-                DOB = s.DOB.ToString("yyyy-MM-dd")
+                DOB = s.DOB
 
             });
             return Ok(students.ToList());
@@ -173,12 +174,23 @@ namespace DemoApp.Controller
         {
             if (model == null || model.Id <= 0)
                 return BadRequest();
-            var existingStudent = _dbContext.Students.Where(s => s.Id == model.Id).FirstOrDefault();
+            var existingStudent = _dbContext.Students.AsNoTracking().Where(s => s.Id == model.Id).FirstOrDefault();
             if (existingStudent == null)
                 return NotFound();
-            existingStudent.Name = model.Name;
-            existingStudent.Address = model.Address;
-            existingStudent.Email = model.Email;
+
+            var newRecord = new Student()
+            {
+                Id = existingStudent.Id,
+                Name = model.Name,
+                Email = model.Email,
+                Address = model.Address,
+                DOB = model.DOB
+            };
+
+            //existingStudent.Name = model.Name;
+            //existingStudent.Address = model.Address;
+            //existingStudent.Email = model.Email;
+            _dbContext.Update(newRecord);
             _dbContext.SaveChanges();
             return NoContent();
         }

@@ -21,7 +21,7 @@ namespace DemoApp.Models
         //[Compare(nameof(password))]
         //public string confpassword { get; set; }
         [DateCheck]
-        public string DOB { get; set; }
+        public DateTime DOB { get; set; }
 
     }
 }
