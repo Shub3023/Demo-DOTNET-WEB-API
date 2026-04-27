@@ -13,7 +13,7 @@ namespace DemoApp.Data
 
         public string Address { get; set; }
 
-        public string DOB { get; set; }
+        public DateTime DOB { get; set; }
 
         //public int Age { get; set; }
     }
